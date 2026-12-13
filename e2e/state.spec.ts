@@ -9,25 +9,24 @@ test("url keeps the dataset and the view; back button walks the trail", async ({
   expect(page.url()).toContain("data=./samples/demo");
   expect(page.url()).toContain("#view=table");
 
+  // Picking a community puts it in the URL, so a reload lands on the same one.
   await page.locator(".ctable tbody tr", { hasText: "Payments" }).first().click();
+  await expect(page.locator(".inspector h2")).toHaveText("Payments");
+  expect(page.url()).toMatch(/#view=table&community=\d+/);
+
+  // A record opens in the same column with its neighbourhood drawn there, without leaving the view.
   await page.locator(".inspector .member-btn", { hasText: "Payments worker" }).first().click();
-  await page.getByRole("button", { name: "Explore neighbourhood" }).click();
-  await expect(page.locator(".graph-stats")).toContainText("within 2 hops");
-  expect(page.url()).toMatch(/#view=graph&community=\d+&entity=/);
+  await expect(page.locator(".inspector")).toContainText("Payments worker");
+  await expect(page.getByRole("tab", { name: /^Health/ })).toHaveAttribute("aria-selected", "true");
 
   await page.reload();
-  await expect(page.getByRole("tab", { name: /Focus: Payments worker/ })).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator(".graph-stats")).toContainText("within 2 hops");
-
-  // The paper's upper plane: the graph's communities as nodes inside their opened parents.
-  await page.getByRole("button", { name: "See on map" }).click();
-  await expect(page.getByRole("tab", { name: "Communities" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator(".bands")).toBeVisible({ timeout: 30_000 });
-  expect(page.url()).toContain("open=");
+  await expect(page.getByRole("tab", { name: /^Health/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator(".inspector h2")).toHaveText("Payments");
 
+  // Back walks to the view before the community was picked.
   await page.goBack();
-  await expect(page.getByRole("tab", { name: /Focus: Payments worker/ })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("aside.inspector")).toHaveCount(0);
+  expect(page.url()).not.toContain("community=");
 });
 
 test("map opens a nested community inside its closed parents", async ({ page }) => {

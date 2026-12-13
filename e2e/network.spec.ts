@@ -139,10 +139,12 @@ test("clicking a record keeps the graph and centres it only on a double-click", 
   await expect(page.locator(".graph-stats")).toContainText("entities and", { timeout: 30_000 });
 
   const canvas = page.locator(".graph-canvas");
-  const box = (await canvas.boundingBox())!;
   const record = page.locator(".inspector button", { hasText: "Explore neighbourhood" });
   let hit: { x: number; y: number } | null = null;
   for (let i = 0; i < 60 && !hit; i++) {
+    // The side column only opens once something is picked, so the canvas narrows after the first
+    // hit: measure it again before every probe.
+    const box = (await canvas.boundingBox())!;
     const x = box.x + box.width * (0.2 + 0.1 * (i % 7));
     const y = box.y + box.height * (0.2 + 0.1 * Math.floor(i / 7));
     await page.mouse.click(x, y);

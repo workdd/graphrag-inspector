@@ -32,14 +32,14 @@ test("the index says what it will and will not answer", async ({ page }) => {
   await expect(page.getByRole("tab", { name: "Communities" })).toHaveAttribute("aria-selected", "true");
 });
 
-// Nine views read as one undifferentiated row before this, and the tabs claimed a pattern they did
+// Nine views (eleven since Centrality and Shape checks) read as one undifferentiated row before this, and the tabs claimed a pattern they did
 // not implement: every one its own tab stop, no panel associated with any of them.
 test("the view strip is a real tab pattern", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open the sample dataset" }).click();
 
   const tabs = page.getByRole("tab");
-  await expect(tabs).toHaveCount(9);
+  await expect(tabs).toHaveCount(11);
 
   // One stop for the whole strip: only the open view is reachable with Tab.
   await expect(page.locator('[role="tab"][tabindex="0"]')).toHaveCount(1);
@@ -61,7 +61,7 @@ test("the view strip is a real tab pattern", async ({ page }) => {
 
   // A view that cannot be opened is stepped over rather than landed on.
   await expect(page.getByRole("tab", { name: /^Focus/ })).toBeDisabled();
-  await page.getByRole("tab", { name: "Communities" }).focus();
+  await page.getByRole("tab", { name: "Shape checks" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Quality" })).toBeFocused();
 });

@@ -35,11 +35,12 @@ test("ask tab reports what it needs and never hides the network call", async ({ 
   await expect(page.getByRole("button", { name: /Provider:/ })).not.toContainText("sk-not-a-real-key");
   await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeEnabled();
 
-  // The community inspector belongs to the views that navigate communities. This tab reads its own
-  // records, so the column goes to the graph rather than repeating a prompt about a selection that
-  // is never made here.
+  // The community inspector belongs to the views that navigate communities, and only opens once
+  // something is picked. This tab reads its own records, so the column never shows here.
   await expect(page.locator("aside.inspector")).toHaveCount(0);
   await page.getByRole("tab", { name: /^Health/ }).click();
+  await expect(page.locator("aside.inspector")).toHaveCount(0);
+  await page.locator(".ctable tbody tr", { hasText: "Payments" }).first().click();
   await expect(page.locator("aside.inspector")).toHaveCount(1);
   await page.getByRole("tab", { name: "Ask", exact: true }).click();
   await expect(page.locator("aside.inspector")).toHaveCount(0);
