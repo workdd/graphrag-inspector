@@ -773,7 +773,8 @@ export function NetworkView({ dataset, partition, focus, onFocus, selectedCommun
       host.current.dataset.apart = String(apart(settled));
     }
     labeller.refresh();
-    if (import.meta.env.DEV) (window as unknown as { __cyNetwork?: cytoscape.Core }).__cyNetwork = cy;
+    // The end-to-end build (vite --mode e2e) gets the handle too, so tests can click a record where it is drawn.
+    if (import.meta.env.DEV || import.meta.env.MODE === "e2e") (window as unknown as { __cyNetwork?: cytoscape.Core }).__cyNetwork = cy;
     labellerRef.current = labeller;
     return () => {
       labellerRef.current = undefined;

@@ -13,7 +13,8 @@ export default defineConfig({
     channel: process.env.CI ? undefined : "chrome",
   },
   webServer: {
-    command: "npm run build && npm run preview -- --port 4173 --strictPort",
+    // --mode e2e only exposes the graph handles tests read; everything else is the production build.
+    command: "npx vite build --mode e2e && npm run preview -- --port 4173 --strictPort",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

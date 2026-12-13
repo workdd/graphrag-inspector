@@ -130,6 +130,9 @@ test("links take no clicks, so a tap inside a community reads the community", as
   expect(headings.filter((heading) => heading !== "").length).toBeGreaterThan(0);
 });
 
+// Mirrors notARecord in NetworkView.tsx.
+const NOT_A_RECORD = ["typenode", "typebox", "commgroup", "summary", "band"];
+
 // A click reads a record where it stands. The graph it sits in has to stay on screen.
 test("clicking a record keeps the graph and centres it only on a double-click", async ({ page }) => {
   await page.goto("/?data=./samples/demo#view=network");
@@ -139,26 +142,40 @@ test("clicking a record keeps the graph and centres it only on a double-click", 
   await expect(page.locator(".graph-stats")).toContainText("entities and", { timeout: 30_000 });
 
   const canvas = page.locator(".graph-canvas");
-  const box = (await canvas.boundingBox())!;
   const record = page.locator(".inspector button", { hasText: "Explore neighbourhood" });
-  let hit: { x: number; y: number } | null = null;
-  for (let i = 0; i < 60 && !hit; i++) {
-    const x = box.x + box.width * (0.2 + 0.1 * (i % 7));
-    const y = box.y + box.height * (0.2 + 0.1 * Math.floor(i / 7));
-    await page.mouse.click(x, y);
-    // Longer than Cytoscape's double-tap window, or two probes in one community read as one
-    // double-click and open that community's own graph.
-    await page.waitForTimeout(320);
-    if (await record.count()) hit = { x, y };
-  }
-  expect(hit).not.toBeNull();
+  // Where a record is drawn depends on the browser's layout run, so read it from the graph rather
+  // than probing the canvas blind. The largest visible record is the easiest to hit.
+  const where = async () => {
+    const box = (await canvas.boundingBox())!;
+    const at = await page.evaluate((notARecord) => {
+      type Node = { visible(): boolean; hasClass(name: string): boolean; renderedPosition(): { x: number; y: number }; renderedWidth(): number };
+      const cy = (window as unknown as { __cyNetwork?: { destroyed(): boolean; nodes(): { map<T>(f: (node: Node) => T): T[] } } }).__cyNetwork;
+      // A redraw replaces the graph; the handle can still name the one it replaced for a moment.
+      const nodes = cy && !cy.destroyed()
+        ? cy.nodes().map((node) => ({
+            // The same test the view uses to decide that a tap read a record.
+            record: node.visible() && !notARecord.some((name) => node.hasClass(name)),
+            width: node.renderedWidth(),
+            ...node.renderedPosition(),
+          }))
+        : [];
+      const records = nodes.filter((node) => node.record).sort((a, b) => b.width - a.width);
+      return records[0] ?? null;
+    }, NOT_A_RECORD);
+    return at ? { x: box.x + at.x, y: box.y + at.y } : null;
+  };
+  // The handle is set once the layout has run, which can be after the stats line changes.
+  await expect.poll(() => where(), { timeout: 20_000 }).not.toBeNull();
+  const first = (await where())!;
+  await page.mouse.click(first.x, first.y);
+  await expect(record).toHaveCount(1);
 
   // The arrangement is untouched: the reader is still looking at the same picture.
   await expect(arrange).toHaveValue("force");
   await expect(page.locator(".chip.static", { hasText: "centred on" })).toHaveCount(0);
 
-  // Centring on the record is a second, deliberate click.
-  await page.mouse.dblclick(hit!.x, hit!.y);
+  // Centring on the record is a second, deliberate click, on the same spot.
+  await page.mouse.dblclick(first.x, first.y);
   await expect(arrange).toHaveValue("focus", { timeout: 30_000 });
   await expect(page.locator(".chip.static", { hasText: "centred on" })).toHaveCount(1);
 });
