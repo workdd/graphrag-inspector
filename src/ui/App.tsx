@@ -12,6 +12,11 @@ export type LoadState =
 
 // Local default for developers: VITE_DEFAULT_DATA=./data/my-index in .env.development.local (ignored by Git, dev only).
 const DEFAULT_DATA = (import.meta.env.VITE_DEFAULT_DATA as string | undefined)?.trim() || undefined;
+// The hosted demo sets VITE_OPEN_SAMPLE=1 so a first visit lands on the sample instead of an empty load screen.
+const OPEN_SAMPLE = import.meta.env.VITE_OPEN_SAMPLE === "1";
+const SAMPLE_URL = `${import.meta.env.BASE_URL}samples/demo`;
+// Set once the visitor leaves the sample, so a reload shows the load screen they asked for.
+const SAMPLE_DISMISSED = "graphrag-inspector:sample-dismissed";
 
 export function App() {
   const [state, setState] = useState<LoadState>({ status: "idle" });
@@ -44,6 +49,7 @@ export function App() {
   useEffect(() => {
     const url = new URLSearchParams(window.location.search).get("data") ?? DEFAULT_DATA;
     if (url) void run(url, () => loadFromUrl(url), url);
+    else if (OPEN_SAMPLE && !sessionStorage.getItem(SAMPLE_DISMISSED)) void run("Sample dataset", () => loadFromUrl(SAMPLE_URL), SAMPLE_URL);
     void listDatasets(import.meta.env.BASE_URL).then(setDatasets);
   }, [run]);
 
@@ -63,7 +69,7 @@ export function App() {
         activeData={activeData}
         onOpenDataset={openDataset}
         // Leaving the dataset also leaves the URL, so a reload shows the load screen instead of reopening it.
-        onReset={() => { window.history.replaceState(null, "", window.location.pathname); setActiveData(undefined); setState({ status: "idle" }); }}
+        onReset={() => { sessionStorage.setItem(SAMPLE_DISMISSED, "1"); window.history.replaceState(null, "", window.location.pathname); setActiveData(undefined); setState({ status: "idle" }); }}
       />
     );
   }
@@ -71,7 +77,7 @@ export function App() {
     <LoadScreen
       state={state}
       onFiles={(files) => run(`${files.length} files`, () => loadFromFiles(files))}
-      onSample={() => run("Sample dataset", () => loadFromUrl(`${import.meta.env.BASE_URL}samples/demo`), `${import.meta.env.BASE_URL}samples/demo`)}
+      onSample={() => run("Sample dataset", () => loadFromUrl(SAMPLE_URL), SAMPLE_URL)}
       onGraphSample={() => run("Plain graph", () => loadFromUrl(`${import.meta.env.BASE_URL}samples/graph`), `${import.meta.env.BASE_URL}samples/graph`)}
       defaultData={DEFAULT_DATA}
       onDefault={() => DEFAULT_DATA && run(DEFAULT_DATA, () => loadFromUrl(DEFAULT_DATA), DEFAULT_DATA)}
