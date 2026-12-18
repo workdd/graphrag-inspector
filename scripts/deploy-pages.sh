@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 remote=${1:-$(git remote get-url origin)}
-npm run build
+# The hosted demo opens the bundled sample on a first visit.
+VITE_OPEN_SAMPLE=1 npm run build
 touch dist/.nojekyll
 tmp=$(mktemp -d)
 cp -R dist/. "$tmp"
