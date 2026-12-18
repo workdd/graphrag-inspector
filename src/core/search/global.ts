@@ -3,7 +3,7 @@
 // final answer still names a report the view can open.
 import type { Partition } from "../model";
 import { clip, estimateTokens } from "./budget";
-import type { ContextItem } from "./types";
+import type { ContextItem, PointCut } from "./types";
 
 export interface ReportRef extends ContextItem {
   level: number;
@@ -28,7 +28,9 @@ export function collectReports(partition: Partition | null, options: GlobalOptio
     .filter((community) => options.level === null || community.level === options.level)
     .sort((a, b) => (b.report?.rank ?? 0) - (a.report?.rank ?? 0) || b.size - a.size);
   return chosen.map((community, i) => {
-    const text = `${community.title}: ${clip(community.report?.summary ?? "", options.maxFieldTokens)}`;
+    const summary = community.report?.summary ?? "";
+    const full = estimateTokens(summary);
+    const text = `${community.title}: ${clip(summary, options.maxFieldTokens)}`;
     return {
       id: community.id,
       shortId: String(i + 1),
@@ -37,6 +39,7 @@ export function collectReports(partition: Partition | null, options: GlobalOptio
       score: community.report?.rank,
       tokens: estimateTokens(text),
       level: community.level,
+      ...(full > options.maxFieldTokens ? { clippedFrom: full } : {}),
       raw: { id: community.id, level: community.level, rank: community.report?.rank, size: community.size },
     };
   });
@@ -94,6 +97,17 @@ export function parseMapPoints(raw: string): MapPoint[] {
 
 export const rankPoints = (points: MapPoint[], max: number): MapPoint[] =>
   [...points].sort((a, b) => b.score - a.score).slice(0, Math.max(0, max));
+
+/**
+ * What ranking left out of the final call. A report only counts as lost when none of its points
+ * made it: that is the case where the answer cannot mention it at all.
+ */
+export function pointCut(points: MapPoint[], kept: MapPoint[]): PointCut {
+  const reached = new Set(kept.flatMap((point) => point.reports));
+  const lost = new Set(points.flatMap((point) => point.reports).filter((report) => !reached.has(report)));
+  const byNumber = (a: string, b: string) => Number(a) - Number(b) || a.localeCompare(b);
+  return { points: points.length, kept: kept.length, lostReports: [...lost].sort(byNumber) };
+}
 
 export const renderPoints = (points: MapPoint[]): string =>
   points

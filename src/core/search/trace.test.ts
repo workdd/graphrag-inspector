@@ -94,3 +94,26 @@ describe("parseTraceJson and traceJson", () => {
     expect(() => parseTraceJson("{oops")).toThrow(/not valid JSON/);
   });
 });
+
+describe("cut markers", () => {
+  it("keeps clipped lengths and the point cut through a round trip", () => {
+    const source = trace({
+      runs: [{
+        method: "global", engine: "explorer", status: "ok", error: null, response: "a", settings: {},
+        context: { reports: [{ id: "c1", shortId: "1", title: "C1", text: "t…", clippedFrom: 812 }] },
+        stages: [], stats: { elapsedMs: 1, llmCalls: 2, promptTokens: null, completionTokens: null },
+        pointCut: { points: 40, kept: 30, lostReports: ["7"] },
+      }],
+    });
+    const { trace: parsed } = parseTrace(source);
+    expect(parsed.runs[0].context.reports[0].clippedFrom).toBe(812);
+    expect(parsed.runs[0].pointCut).toEqual({ points: 40, kept: 30, lostReports: ["7"] });
+    expect(parseTraceJson(traceJson(parsed)).trace.runs[0].pointCut).toEqual({ points: 40, kept: 30, lostReports: ["7"] });
+  });
+
+  it("reads an older file without them", () => {
+    const { trace: parsed } = parseTrace(trace());
+    expect(parsed.runs[0].pointCut).toBeUndefined();
+    expect(parsed.runs[0].context.entities[0].clippedFrom).toBeUndefined();
+  });
+});

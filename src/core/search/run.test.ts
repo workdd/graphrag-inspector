@@ -113,6 +113,15 @@ describe("runGlobal", () => {
     expect(run.stats.promptTokens).toBe(9);
   });
 
+  it("records which reports the final call never heard from", async () => {
+    const chat = vi.fn()
+      .mockResolvedValueOnce({ text: '{"points":[{"description":"kept","score":9,"reports":["1"]},{"description":"cut","score":1,"reports":["2"]}]}', usage: { promptTokens: 1, completionTokens: 1 } })
+      .mockResolvedValueOnce({ text: "final [Data: Reports (1)]", usage: { promptTokens: 1, completionTokens: 1 } });
+    const run = await runGlobal({ ...globalInput, options: { ...DEFAULT_GLOBAL, maxPoints: 1 } }, client({ chat }));
+    expect(run.pointCut).toEqual({ points: 2, kept: 1, lostReports: ["2"] });
+    expect(JSON.stringify(chat.mock.calls[1][1])).not.toContain("- cut [Data");
+  });
+
   it("lists every report it sent so citations resolve", async () => {
     const run = await runGlobal(globalInput, client({
       chat: vi.fn(async () => ({ text: '{"points":[]}', usage: { promptTokens: null, completionTokens: null } })),
