@@ -65,6 +65,20 @@ const KO: Record<string, string> = {
     "무엇이 {type} {entity} 에 의존하고, 이것은 무엇에 의존합니까?",
   "The answer cited {cited} of the {retrieved} records that were sent to the model.":
     "모델에 보낸 레코드 {retrieved}개 중 {cited}개를 답변이 인용했습니다.",
+  "The map calls returned {points} points and the final call took the top {kept}.":
+    "map 호출이 point {points}개를 돌려줬고, 최종 호출에는 점수 상위 {kept}개만 들어갔습니다.",
+  "Reports with every point left out, so the answer could not mention them: {reports}.":
+    "point가 모두 빠져서 답변에 나올 수 없었던 리포트: {reports}.",
+  "Every report still had at least one point in the final call.":
+    "모든 리포트가 최종 호출에 point를 하나 이상 남겼습니다.",
+  "left out of the final call":
+    "최종 호출에서 빠짐",
+  "Its points ranked below the ones the final call took.":
+    "이 리포트의 point는 최종 호출에 들어간 point보다 점수가 낮았습니다.",
+  "clipped from {tokens} tokens":
+    "{tokens} token에서 잘림",
+  "Only the start of this text went into the prompt.":
+    "이 텍스트는 앞부분만 프롬프트에 들어갔습니다.",
   "Cited by the answer":
     "답변이 인용함",
   "Sent to the model":

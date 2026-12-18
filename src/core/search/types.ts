@@ -19,6 +19,8 @@ export interface ContextItem {
   /** Similarity, rank or weight, depending on kind. Absent when the engine did not score. */
   score?: number;
   tokens?: number;
+  /** Tokens the field had before it was clipped to fit. Absent when nothing was cut. */
+  clippedFrom?: number;
   /** Source row kept whole so a newer index shape is still readable. */
   raw?: Record<string, unknown>;
 }
@@ -60,6 +62,17 @@ export interface SearchRun {
   stats: RunStats;
   /** Exactly what was sent, so the prompt is inspectable rather than described. */
   messages: SentMessage[];
+  /** Global search only: how many map points the final call left out. */
+  pointCut?: PointCut;
+}
+
+export interface PointCut {
+  /** Points the map calls returned. */
+  points: number;
+  /** Points the final call was given. */
+  kept: number;
+  /** Reports whose every point was left out, so the final call never heard from them. */
+  lostReports: string[];
 }
 
 export interface TraceIndex {

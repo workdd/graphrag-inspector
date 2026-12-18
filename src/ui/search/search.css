@@ -81,6 +81,7 @@
 .search .used tbody tr.cited td.n { color: #a3423c; font-weight: 700; }
 .search .used tbody tr.picked { background: var(--depth-1); box-shadow: inset 3px 0 0 var(--accent); }
 .search .used-mark { margin-left: 6px; padding: 0 5px; border: 1px solid #a3423c; border-radius: 8px; color: #a3423c; font-size: 10px; font-weight: 700; }
+.search .used-mark.cut { border-color: #b8860b; color: #8a6508; }
 .search .cite button.picked { background: var(--accent); color: var(--accent-ink); border-radius: 7px; padding: 0 5px; }
 
 /* The relationship graph and the embedding space answer different questions about the same run:

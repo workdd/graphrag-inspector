@@ -1,6 +1,6 @@
 // Reading a trace someone else produced. Fields we do not know are carried through rather than
 // dropped, so a file written by a newer runner still opens and still shows what it holds.
-import { emptyContext, TRACE_SCHEMA_VERSION, type ContextItem, type ContextKind, type SearchContext, type SearchRun, type SearchTrace } from "./types";
+import { emptyContext, TRACE_SCHEMA_VERSION, type ContextItem, type ContextKind, type PointCut, type SearchContext, type SearchRun, type SearchTrace } from "./types";
 
 export class TraceError extends Error {}
 
@@ -30,6 +30,7 @@ function readItems(raw: unknown, notes: string[], where: string): ContextItem[] 
       text: text(row.text),
       score: typeof row.score === "number" ? row.score : undefined,
       tokens: typeof row.tokens === "number" ? row.tokens : undefined,
+      ...(typeof row.clippedFrom === "number" ? { clippedFrom: row.clippedFrom } : {}),
       raw: row.raw === undefined ? undefined : asRecord(row.raw),
     });
   }
@@ -46,6 +47,13 @@ function readContext(raw: unknown, notes: string[]): SearchContext {
   return context;
 }
 
+function readPointCut(raw: unknown): PointCut | undefined {
+  const row = asRecord(raw);
+  if (typeof row.points !== "number" || typeof row.kept !== "number") return undefined;
+  const lost = Array.isArray(row.lostReports) ? row.lostReports.filter((r): r is string => typeof r === "string") : [];
+  return { points: row.points, kept: row.kept, lostReports: lost };
+}
+
 function readRun(raw: unknown, notes: string[]): SearchRun {
   const row = asRecord(raw);
   const method = row.method === "global" ? "global" : "local";
@@ -54,6 +62,7 @@ function readRun(raw: unknown, notes: string[]): SearchRun {
   }
   const stats = asRecord(row.stats);
   const number = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const cut = readPointCut(row.pointCut);
   return {
     method,
     engine: text(row.engine, "unknown"),
@@ -84,6 +93,7 @@ function readRun(raw: unknown, notes: string[]): SearchRun {
       promptTokens: number(stats.promptTokens),
       completionTokens: number(stats.completionTokens),
     },
+    ...(cut ? { pointCut: cut } : {}),
   };
 }
 

@@ -70,6 +70,11 @@ What comes back is meant to be checked rather than believed:
   picking any of them reads it in place. Nothing sends you to another tab.
 - The table under the graph lists everything that was retrieved with its score, so the records the
   model was given and ignored are as visible as the ones it used.
+- Global search can lose evidence without failing. A report summary longer than the field limit
+  (500 tokens by default) is clipped before the map call, and only the highest scored points (30 by
+  default) go into the final call. The table marks a clipped report with the length it had, and
+  marks a report whose every point was left out of the final call; a note above the table gives the
+  point counts. A report marked that way cannot appear in the answer, whatever it held.
 - The embedding space plots the question and the entity vectors, reduced with PCA, in two or three
   dimensions, marking what went into the prompt and what the budget cut. It says on the screen that
   distance there is not the cosine the search used.

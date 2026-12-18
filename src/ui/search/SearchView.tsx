@@ -288,6 +288,7 @@ export function SearchView(props: Props) {
     [run],
   );
   const usage = useMemo(() => countUsage(run?.context ?? emptyContext(), cited), [run, cited]);
+  const lostReports = useMemo(() => new Set(run?.pointCut?.lostReports ?? []), [run]);
 
   return (
     <div className="search">
@@ -630,6 +631,17 @@ export function SearchView(props: Props) {
             {t("The answer cited {cited} of the {retrieved} records that were sent to the model.", { cited: usage.cited, retrieved: usage.retrieved })}
           </p>
 
+          {run.pointCut && run.pointCut.points > run.pointCut.kept ? (
+            <p className="notice warn point-cut">
+              {t("The map calls returned {points} points and the final call took the top {kept}.", { points: run.pointCut.points, kept: run.pointCut.kept })}{" "}
+              {run.pointCut.lostReports.length > 0
+                ? t("Reports with every point left out, so the answer could not mention them: {reports}.", {
+                    reports: run.pointCut.lostReports.join(", "),
+                  })
+                : t("Every report still had at least one point in the final call.")}
+            </p>
+          ) : null}
+
           <div className="segmented pane-switch" role="tablist">
             <button role="tab" aria-selected={pane === "graph"} className={pane === "graph" ? "active" : ""} onClick={() => setPane("graph")}>
               {t("Relationships")}
@@ -700,6 +712,14 @@ export function SearchView(props: Props) {
                             <td>
                               <b>{kind === "relationships" ? readableLink(entry.title) : readableTitle(entry.title)}</b>
                               {wasCited ? <span className="used-mark">{t("cited")}</span> : null}
+                              {kind === "reports" && lostReports.has(entry.shortId) ? (
+                                <span className="used-mark cut" title={t("Its points ranked below the ones the final call took.")}>{t("left out of the final call")}</span>
+                              ) : null}
+                              {entry.clippedFrom !== undefined ? (
+                                <span className="used-mark cut" title={t("Only the start of this text went into the prompt.")}>
+                                  {t("clipped from {tokens} tokens", { tokens: entry.clippedFrom })}
+                                </span>
+                              ) : null}
                               <div className="muted">{entry.text}</div>
                             </td>
                             <td className="s">{entry.score === undefined ? "" : entry.score.toFixed(2)}</td>

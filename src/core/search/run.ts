@@ -2,7 +2,7 @@
 // never reach the network and the view can cancel a run.
 import type { Dataset, Partition } from "../model";
 import type { EmbeddingIndex } from "../loaders/embeddings";
-import { batchReports, collectReports, parseMapPoints, rankPoints, renderBatch, renderPoints, type GlobalOptions } from "./global";
+import { batchReports, collectReports, parseMapPoints, pointCut, rankPoints, renderBatch, renderPoints, type GlobalOptions } from "./global";
 import { buildLocalContext, rankEntities, type Seed, type LocalOptions } from "./local";
 import type { ChatResult, Message, Provider, Usage } from "./llm";
 import { chat as defaultChat, embed as defaultEmbed, traceableSettings } from "./llm";
@@ -155,9 +155,10 @@ export async function runGlobal(input: GlobalRunInput, client: Client = liveClie
     meter.stage("map", batches.length);
 
     const top = rankPoints(points, input.options.maxPoints);
+    const cut = pointCut(points, top);
     if (top.length === 0) {
       meter.stage("reduce", 0);
-      return { ...base, status: "ok", error: null, response: "", context, stats: meter.stats() };
+      return { ...base, status: "ok", error: null, response: "", context, stats: meter.stats(), pointCut: cut };
     }
 
     const reduce = reduceMessages(input.query, renderPoints(top), input.responseLanguage);
@@ -165,7 +166,7 @@ export async function runGlobal(input: GlobalRunInput, client: Client = liveClie
     const answer = await client.chat(input.provider, reduce, { signal: input.signal });
     meter.count(answer.usage);
     meter.stage("reduce", 1);
-    return { ...base, status: "ok", error: null, response: answer.text, context, stats: meter.stats() };
+    return { ...base, status: "ok", error: null, response: answer.text, context, stats: meter.stats(), pointCut: cut };
   } catch (error) {
     meter.stage("failed");
     return {

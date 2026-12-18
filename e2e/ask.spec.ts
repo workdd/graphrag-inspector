@@ -163,3 +163,47 @@ test("the sample offers a saved run, so the tab reads without a provider", async
   await expect(page.locator(".search .record-pane h3")).toBeVisible();
   await expect(page.locator(".search .usage")).toContainText("cited");
 });
+
+// Global search loses evidence in two quiet places: a long report is clipped before the map call,
+// and only the top points reach the final call. Both have to be on screen, not only in the trace.
+test("a global run shows what was clipped and which reports the final call never heard from", async ({ page }) => {
+  const trace = {
+    schemaVersion: "1.0",
+    producer: { tool: "explorer", version: "0.3.0" },
+    createdAt: "2026-12-18T00:00:00.000Z",
+    index: { label: "demo", files: {} },
+    query: "what is the refund policy?",
+    runs: [
+      {
+        method: "global",
+        engine: "explorer",
+        status: "ok",
+        error: null,
+        response: "Refunds go through billing [Data: Reports (1)].",
+        settings: { chatModel: "c", maxPoints: 30 },
+        context: {
+          reports: [
+            { id: "c1", shortId: "1", title: "Billing", text: "Billing: handles invoices…", clippedFrom: 812 },
+            { id: "c2", shortId: "2", title: "Support", text: "Support: refund policy lives here" },
+          ],
+        },
+        stages: [{ name: "map", ms: 1, calls: 1 }, { name: "reduce", ms: 1, calls: 1 }],
+        stats: { elapsedMs: 2, llmCalls: 2, promptTokens: 5, completionTokens: 1 },
+        pointCut: { points: 41, kept: 30, lostReports: ["2"] },
+      },
+    ],
+  };
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open the sample dataset" }).click();
+  await page.getByRole("tab", { name: "Ask", exact: true }).click();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "search-trace.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(trace)),
+  });
+
+  const notice = page.locator(".search .notice.point-cut");
+  await expect(notice).toContainText("returned 41 points and the final call took the top 30");
+  await expect(notice).toContainText("could not mention them: 2.");
+  await expect(page.locator(".search .used tbody tr", { hasText: "Support" }).locator(".used-mark.cut")).toHaveText("left out of the final call");
+  await expect(page.locator(".search .used tbody tr", { hasText: "Billing" }).locator(".used-mark.cut")).toHaveText("clipped from 812 tokens");
+});

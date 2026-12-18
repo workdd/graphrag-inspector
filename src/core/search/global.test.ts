@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Community, Partition } from "../model";
-import { batchReports, collectReports, DEFAULT_GLOBAL, parseMapPoints, rankPoints, renderBatch, renderPoints, type ReportRef } from "./global";
+import { batchReports, collectReports, DEFAULT_GLOBAL, parseMapPoints, pointCut, rankPoints, renderBatch, renderPoints, type ReportRef } from "./global";
 
 const community = (id: string, level: number, rank: number, summary: string): Community => ({
   id, level, parentId: null, childIds: [], title: `C${id}`, entityIds: [], relationshipIds: [],
@@ -34,6 +34,14 @@ describe("collectReports", () => {
 
   it("returns nothing without a partition", () => {
     expect(collectReports(null, DEFAULT_GLOBAL)).toEqual([]);
+  });
+
+  it("says how long a clipped summary was and leaves a short one unmarked", () => {
+    const long = { ...partition, communities: new Map([["a", community("a", 0, 5, "word ".repeat(400))], ["b", community("b", 0, 1, "Short.")]]) };
+    const [clipped, whole] = collectReports(long, { ...DEFAULT_GLOBAL, maxFieldTokens: 50 });
+    expect(clipped.clippedFrom).toBeGreaterThan(50);
+    expect(clipped.text.endsWith("…")).toBe(true);
+    expect(whole.clippedFrom).toBeUndefined();
   });
 });
 
@@ -104,5 +112,25 @@ describe("rankPoints and renderPoints", () => {
 
   it("renders points with their citations", () => {
     expect(renderPoints([{ description: "p", score: 1, reports: ["1", "2"] }])).toBe("- p [Data: Reports (1, 2)]");
+  });
+});
+
+describe("pointCut", () => {
+  const point = (score: number, reports: string[]) => ({ description: `p${score}`, score, reports });
+
+  it("names a report only when none of its points reached the final call", () => {
+    const points = [point(9, ["1"]), point(8, ["2", "3"]), point(2, ["3"]), point(1, ["10"]), point(0, ["2"])];
+    const cut = pointCut(points, rankPoints(points, 2));
+    expect(cut).toEqual({ points: 5, kept: 2, lostReports: ["10"] });
+  });
+
+  it("lists lost reports in number order", () => {
+    const points = [point(9, ["1"]), point(1, ["12"]), point(1, ["3"])];
+    expect(pointCut(points, rankPoints(points, 1)).lostReports).toEqual(["3", "12"]);
+  });
+
+  it("loses nothing when every point fits", () => {
+    const points = [point(1, ["1"]), point(2, ["2"])];
+    expect(pointCut(points, rankPoints(points, 30))).toEqual({ points: 2, kept: 2, lostReports: [] });
   });
 });
