@@ -1,9 +1,14 @@
 # GraphRAG Inspector
 
-[English](README.md) · **한국어**
+[English](README.md) | **한국어** | [简体中文](README.zh-CN.md)
 
-**그래프를 브라우저에서 열고, 쓸 만한지 판단하고, 질문하고, 답변이 실제로 사용한 레코드까지 되짚습니다.** 서버도 설치도 없고 파일은 어디에도 올라가지
-않습니다.
+### GraphRAG 답변이 실제로 무엇에 근거했는지 봅니다.
+
+인용을 누르면 그 레코드와, 프롬프트에 들어간 문장 그대로와, 모델이 받았지만 쓰지 않은 근거까지 보입니다. 전부 브라우저 탭 하나에서
+돌아갑니다. 서버도 설치도 없고 파일은 어디에도 올라가지 않습니다.
+
+**[▶ 라이브 데모 열기](https://workdd.github.io/graphrag-inspector/)**, API 키가 필요 없습니다. 표본에 실행 기록이 들어 있어
+답변에서 근거까지 가는 경로 전체를 클릭 한 번으로 볼 수 있습니다.
 
 [![ci](https://github.com/workdd/graphrag-inspector/actions/workflows/ci.yml/badge.svg)](https://github.com/workdd/graphrag-inspector/actions/workflows/ci.yml)
 [![라이브 데모](https://img.shields.io/badge/demo-live-1f6feb)](https://workdd.github.io/graphrag-inspector/)
@@ -13,8 +18,24 @@
 
 ![표본 색인을 스키마로 열고, 상태 화면에서 고칠 것 두 건을 확인한 뒤, 전체 그래프를 커뮤니티 구름과 함께 그리고, 질문한 답변의 인용 하나를 눌러 해당 레코드와 근거 그래프까지 따라가는 화면](docs/screenshots/ask.gif)
 
-**[데모 열기](https://workdd.github.io/graphrag-inspector/) → 질문 → 저장된 실행 보기.** API 키가 필요
-없습니다. 표본에 실행 기록 하나가 들어 있어 답변에서 근거까지 가는 경로 전체를 클릭 한 번으로 볼 수 있습니다.
+| | |
+| --- | --- |
+| **엔티티 50,000개, 관계 202,979개** | 브라우저 탭 안에서 **0.56초**에 열고, 커뮤니티 16,149개를 **2.5초**에 찾습니다 ([측정 기록](bench/browser.md)) |
+| **모든 인용** | 그 레코드와 프롬프트에 들어간 문장 그대로를 엽니다 |
+| **무시된 근거** | 검색됐지만 인용되지 않은 레코드도 점수와 함께 화면에 남습니다 |
+| **색인 상태** | 수치 나열이 아니라 무엇이 잘못됐고 검색에 어떤 영향을 주는지 이름 붙여 알려 줍니다 |
+| **온톨로지 점검** | 중심성, 그리고 SHACL 의 `minCount`, `maxCount` 형태로 데이터에서 읽은 관계 규칙 |
+
+### 다른 도구와 비교
+
+| | [GraphRAG Visualizer](https://github.com/noworneverev/graphrag-visualizer) | [unified-search-app](https://github.com/microsoft/graphrag/tree/main/unified-search-app) | **GraphRAG Inspector** |
+| --- | --- | --- | --- |
+| 설치 | 브라우저, 설치 없음 | GraphRAG 저장소 clone, Python 3.11, uv | **브라우저, 설치 없음** |
+| 질문하기 | 별도 `graphrag-api` 서버를 거쳐서 | 앱 안에서 | **브라우저에서, OpenAI 호환 엔드포인트 아무거나** |
+| 답변에서 근거까지 따라가기 | README 에 없음 | 답변과 함께 인용 목록 표시 | **인용마다 레코드와 프롬프트 문장을 열고, 검색됐지만 무시된 근거도 남김** |
+| 색인 살펴보기 | 2D, 3D 그래프, 데이터 표 | 커뮤니티 보고서 목록 | **상태 진단, 중심성, 관계 규칙** |
+
+각 프로젝트의 README 를 기준으로 비교했습니다. 없다고 적은 기능이 실제로 있다면 이 표를 고치는 이슈나 PR 을 환영합니다.
 
 [Microsoft GraphRAG](https://github.com/microsoft/graphrag) 색인은 그래프가 도착하는 한 가지 방식입니다. 노드
 표와 엣지 표도 마찬가지이고 보고서·원문·벡터를 제외하면 양쪽에서 똑같이 동작합니다. 스키마는 행에서 세어 만들고, 커뮤니티는 그래프가 가져오지 않았으면 여기서
