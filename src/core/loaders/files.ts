@@ -77,9 +77,17 @@ async function assemble(files: Loaded[], exampleRun?: string): Promise<LoadResul
   const fingerprints: Record<string, string> = {};
   let embeddings: LoadResult["embeddings"];
   let embeddingsNote: string | undefined;
+  // An index upgraded in place keeps its create_final_* files beside the new ones. The names are in
+  // order of preference, and files can arrive in any order, so the preferred name is settled first.
+  const baseOf = (file: Loaded) => file.name.split("/").pop()!;
+  const present = new Set(files.map((file) => baseOf(file).toLowerCase()));
+  const superseded = (file: Loaded): boolean => {
+    if (!file.role || !("table" in file.role)) return false;
+    return CANONICAL_FILES[file.role.table].find((name) => present.has(name)) !== baseOf(file).toLowerCase();
+  };
   for (const file of files) {
-    if (!file.role) continue;
-    const base = file.name.split("/").pop()!;
+    if (!file.role || superseded(file)) continue;
+    const base = baseOf(file);
     fingerprints[base] = await sha256(file.buffer);
     if ("embeddings" in file.role) {
       // A broken sidecar disables local search; it never stops the index itself from opening.
@@ -95,7 +103,7 @@ async function assemble(files: Loaded[], exampleRun?: string): Promise<LoadResul
     }
     const rows = await readParquet(file.buffer);
     if ("table" in file.role) {
-      if (tables[file.role.table]) continue; // first match wins (new name before create_final_*)
+      if (tables[file.role.table]) continue; // the same name twice, from two folders: the first one wins
       tables[file.role.table] = rows;
     } else if ("reports" in file.role) {
       extraReports[file.role.reports] = rows;

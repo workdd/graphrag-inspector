@@ -139,7 +139,7 @@ export function LoadScreen({ state, onFiles, onSample, onGraphSample, defaultDat
             <tr><td>&lt;label&gt;_communities.parquet</td><td>{t("Any extra community set (for example leiden_communities.parquet) becomes a switchable partition.")}</td></tr>
           </tbody>
         </table>
-        <p className="load-foot">{t("GraphRAG 0.3 to 2.x file names are recognized, including the create_final_ prefix. Hosted folders open with ?data=<url>.")}</p>
+        <p className="load-foot">{t("GraphRAG 0.3 to 3.x file names are recognized, including the create_final_ prefix. Hosted folders open with ?data=<url>.")}</p>
       </div>
     </main>
   );

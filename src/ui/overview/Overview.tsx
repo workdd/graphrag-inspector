@@ -176,8 +176,9 @@ export function Overview({ result, label, onReset, datasets, activeData, onOpenD
         partition: realPartition ?? null,
         levels: realPartition ? levelQuality(dataset, realPartition) : [],
         hasEmbeddings: result.embeddings !== undefined,
+        missingColumns: result.missingColumns,
       }),
-    [dataset, realPartition, result.embeddings],
+    [dataset, realPartition, result.embeddings, result.missingColumns],
   );
   const toFix = countBySeverity(findings, "fix");
   // Said once, to somebody who has just opened an index and does not know where the point is.

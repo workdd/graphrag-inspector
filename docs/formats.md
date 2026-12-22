@@ -21,10 +21,34 @@ Levels are shown from the root down: the root reads L0 and children count up, wh
 own numbering. A file that numbers its roots highest (Apache AGE resource tiers) or starts at one is
 renumbered for display only, with the file's own number in the tooltip and a note beside the levels.
 
-File names from GraphRAG 0.3 to 2.x are recognized, including the `create_final_` prefix. When an
+File names from GraphRAG 0.3 to 3.x are recognized, including the `create_final_` prefix. When an
 older output has no `entity_ids` column, members are inferred from `relationship_ids` and the
 integrity panel says so (`public/samples/legacy` is such a set). Exports from Apache AGE that
 follow the same layout load as well.
+
+## GraphRAG 3.x
+
+Tested on what `graphrag index` wrote in 3.0.1, 3.0.9, 3.1.2, 3.2.0 and 3.3.0, over a small invented
+corpus with claim extraction on and a stub in place of the model. The 3.3.0 output is in
+`public/samples/graphrag3`; `samples/generate_graphrag3_sample.py` makes it again. With 3.3.0, the
+fast method, JSON input and an incremental `graphrag update` were opened as well. 3.0.0 cannot be
+installed (one of its packages was withdrawn), and no other 3.x release was run.
+
+What changed from 2.x, and what happens here:
+
+| In 3.x | Here |
+| --- | --- |
+| `text_units.document_ids`, a list, became `document_id`, a single id | Both are read, row by row, so an index migrated with GraphRAG's notebook and one with rows of both kinds each keep their documents. |
+| `entities` lost `x` and `y` | Never read; layouts are computed here. |
+| `documents` has `raw_data` | Listed under Types, not used. |
+| Vector indexes are named `entity_description` and so on, without the `default-` prefix | Still a store a browser cannot read, whatever the name. Use `tools/embed_index` or the Ask tab, as with 2.x. Embedding snapshots (`embeddings.entity_description.parquet`) are ignored. |
+| Tables can be written as CSV (`table_provider.type: csv`) | Not read. The app says so; set it to `parquet`. |
+
+An index upgraded in place can hold `create_final_*` files beside the current ones. The current name
+is used for each table that has one.
+
+When a file is there but lacks a column the views need, Health names the table and the column. If
+`relationships.parquet` has no `source` or `target`, the index does not open and the message says why.
 
 Size: a synthetic index with 9,211 entities, 23,810 relationships and 1,537 communities opens in
 under a second on a laptop; the collapsed map, the quality view and an 85-entity community graph

@@ -467,6 +467,17 @@ const KO: Record<string, string> = {
   "Clustering pulls everything towards a node like this, and a picture of it is a star rather than a graph. The views fold its spokes away; a global summary cannot.":
     "이런 노드가 있으면 군집화가 모든 것을 그쪽으로 끌어당기고, 그림도 그래프가 아니라 별 모양이 됩니다. 화면은 뻗은 가지를 접어 두지만 Global 요약은 그럴 수 없습니다.",
   "Open it": "열어 보기",
+  "{table}.parquet has no {columns} column": "{table}.parquet 에 {columns} 열이 없습니다",
+  "The file may come from a GraphRAG version this app does not know, or have been cut down by an export. docs/formats.md lists what is read.":
+    "이 앱이 모르는 GraphRAG 버전의 파일이거나, 내보내는 과정에서 열이 빠졌을 수 있습니다. 읽는 열은 docs/formats.md 에 있습니다.",
+  "Entities are shown by id, and relationships that name their ends by title find nothing.": "엔티티가 id 로 표시되고, 끝점을 제목으로 적은 관계는 연결되지 않습니다.",
+  "Source text is empty wherever it is shown or sent to a model.": "원문을 보여 주거나 모델에 보내는 모든 곳이 비어 있습니다.",
+  "Source text cannot say which document it came from.": "원문이 어느 문서에서 나왔는지 알 수 없습니다.",
+  "Communities have no members.": "커뮤니티에 멤버가 없습니다.",
+  "Reports cannot be matched to their communities.": "보고서를 커뮤니티와 연결할 수 없습니다.",
+  "Community summaries are empty, and global search reads nothing else.": "커뮤니티 요약이 비어 있습니다. Global 검색은 이 요약만 읽습니다.",
+  "Documents are shown by id.": "문서가 id 로 표시됩니다.",
+  "Claims cannot be matched to the entities they are about.": "주장을 해당 엔티티와 연결할 수 없습니다.",
   "This index shipped no source text": "이 색인에는 원문이 함께 오지 않았습니다",
   "Without text_units.parquet a citation stops at the record. You can see which entity an answer used, but not the sentence it was drawn from.":
     "text_units.parquet 이 없으면 인용이 레코드에서 멈춥니다. 답변이 어떤 엔티티를 썼는지는 보이지만, 그것이 어느 문장에서 나왔는지는 볼 수 없습니다.",
@@ -515,8 +526,8 @@ const KO: Record<string, string> = {
   "Hierarchy, levels and members. Without it the dataset has no partition.": "계층·레벨·멤버. 없으면 커뮤니티 집합이 없습니다.",
   "Summaries, findings and ranks shown in the inspector.": "인스펙터에 보이는 요약·발견·순위.",
   "Any extra community set (for example leiden_communities.parquet) becomes a switchable partition.": "추가 커뮤니티 집합(예: leiden_communities.parquet)은 전환 가능한 집합이 됩니다.",
-  "GraphRAG 0.3 to 2.x file names are recognized, including the create_final_ prefix. Hosted folders open with ?data=<url>.":
-    "GraphRAG 0.3~2.x 파일명을 인식합니다(create_final_ 접두사 포함). 서버에 올린 폴더는 ?data=<url> 로 엽니다.",
+  "GraphRAG 0.3 to 3.x file names are recognized, including the create_final_ prefix. Hosted folders open with ?data=<url>.":
+    "GraphRAG 0.3~3.x 파일명을 인식합니다(create_final_ 접두사 포함). 서버에 올린 폴더는 ?data=<url> 로 엽니다.",
   // top bar and tabs
   "Open another dataset": "다른 데이터셋 열기",
   "Community set": "커뮤니티 집합",
@@ -570,6 +581,7 @@ const KO: Record<string, string> = {
   "Entities with no relationships": "관계가 없는 엔티티",
   "Entities share an id; later rows were skipped": "같은 id 의 엔티티가 있어 뒤의 행을 건너뜀",
   "Entities share a title; relationships resolve to the first one": "같은 제목의 엔티티가 있어 관계는 첫 번째로 연결됨",
+  "Rows in tables without a column this app reads": "앱이 읽는 열이 빠진 테이블의 행",
   "Relationships whose endpoints match no entity were skipped": "끝점이 어떤 엔티티와도 맞지 않는 관계를 건너뜀",
   "Community members that match no entity were dropped": "엔티티와 맞지 않는 커뮤니티 멤버를 제외함",
   "Communities share an id; later rows were skipped": "같은 id 의 커뮤니티가 있어 뒤의 행을 건너뜀",

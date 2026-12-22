@@ -12,7 +12,7 @@
 [![在线演示](https://img.shields.io/badge/demo-live-1f6feb)](https://workdd.github.io/graphrag-inspector/)
 [![MIT 许可证](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![在浏览器中运行](https://img.shields.io/badge/backend-none-black)](#试用)
-[![GraphRAG 0.3 到 2.x](https://img.shields.io/badge/GraphRAG-0.3%20to%202.x-black)](docs/formats.md)
+[![GraphRAG 0.3 到 3.x](https://img.shields.io/badge/GraphRAG-0.3%20to%203.x-black)](docs/formats.md)
 
 ![先把示例图谱画成 29 个社区云，然后是在线演示中的已保存运行：点开回答里的一条引用，证据图旁边打开它对应的记录和送进模型的原文，然后列出检索到的记录及其分数，无论是否被引用](docs/screenshots/ask.gif)
 
@@ -20,7 +20,7 @@
 - **模型忽略的证据也留在屏幕上。** 检索到的记录不论是否被引用，都连同分数一起列出。
 - **50,000 个实体 0.56 秒打开**，在浏览器标签页里，无需服务器（[测量记录](bench/browser.md)）。
 - **索引自己指出问题。** Health 指出缺陷，Centrality 找出图谱依赖的关键记录，Shape checks 找出数据几乎都遵守的规则。
-- **任何图谱都能打开。** GraphRAG 0.3 到 2.x、节点和边 CSV，或 Apache AGE 导出。
+- **任何图谱都能打开。** GraphRAG 0.3 到 3.x、节点和边 CSV，或 Apache AGE 导出。
 
 [Microsoft GraphRAG](https://github.com/microsoft/graphrag) 索引只是图谱的一种来源。节点表加边表也可以，除了社区报告、原文和向量之外，两者的功能完全相同：schema 从数据行中统计得出，如果图谱本身没有社区，就在这里计算。
 
@@ -76,7 +76,7 @@ graphrag index  ──►  output/*.parquet  ──►  你的应用
 
 以上对比依据各项目自己的 README。如果某个工具其实具备这里标为缺失的功能，欢迎提 issue 或 PR 修正此表。
 
-状态：0.4，alpha。目前是个人项目。后续计划见 [docs/ROADMAP.md](docs/ROADMAP.md)，已知缺失的功能见[未关闭的 issue](https://github.com/workdd/graphrag-inspector/issues)。
+状态：0.5，alpha。目前是个人项目。后续计划见 [docs/ROADMAP.md](docs/ROADMAP.md)，已知缺失的功能见[未关闭的 issue](https://github.com/workdd/graphrag-inspector/issues)。
 
 ![示例索引的 Health 视图：先是统计数字，然后是四条发现，每条都说明测量了什么、影响哪种检索、应该改什么](docs/screenshots/health-sample.png)
 
@@ -101,7 +101,7 @@ npm run dev          # http://127.0.0.1:5173
 
 | 输入 | 需要 |
 | --- | --- |
-| **GraphRAG 输出**，0.3 到 2.x | `entities.parquet` 和 `relationships.parquet`。社区、报告、文本单元、文档和声明，有哪个就用哪个。 |
+| **GraphRAG 输出**，0.3 到 3.x | `entities.parquet` 和 `relationships.parquet`。社区、报告、文本单元、文档和声明，有哪个就用哪个。3.x 已用 3.0.1、3.0.9、3.1.2、3.2.0 和 3.3.0 实际生成的输出测试。 |
 | **普通图谱** | `nodes.csv` 和 `edges.csv`，或者只有边表，两端自动作为节点。列名按常见命名猜测，并会告诉你猜成了什么。 |
 | **Apache AGE 导出** | 与 GraphRAG 输出相同的结构。 |
 

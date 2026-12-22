@@ -85,4 +85,16 @@ describe("describeTables", () => {
     expect(extra.extra).toBe(true);
     expect(extra.columns.find((c) => c.name === "parent")?.ref?.to).toBe("communities");
   });
+
+  it("points both spellings of the document column at documents, and suggests only the current one", () => {
+    const units = (columns: string[]) =>
+      describeTables([{ name: "documents", rows: 1, columns: ["id"] }, { name: "text_units", rows: 1, columns }]).find((t) => t.name === "text_units")!;
+    // GraphRAG 3 writes document_id; everything before it wrote document_ids.
+    for (const name of ["document_id", "document_ids"]) {
+      expect(units([name]).columns[0]).toMatchObject({ name, kind: "ref", dangling: false, ref: { to: "documents" } });
+    }
+    const absent = describeTables([]).find((t) => t.name === "text_units")!.columns.map((c) => c.name);
+    expect(absent).toContain("document_id");
+    expect(absent).not.toContain("document_ids");
+  });
 });

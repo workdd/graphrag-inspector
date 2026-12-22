@@ -14,7 +14,7 @@
 [![라이브 데모](https://img.shields.io/badge/demo-live-1f6feb)](https://workdd.github.io/graphrag-inspector/)
 [![라이선스 MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![백엔드 없음](https://img.shields.io/badge/backend-none-black)](#사용-방법)
-[![GraphRAG 0.3~2.x](https://img.shields.io/badge/GraphRAG-0.3%20to%202.x-black)](docs/formats.md)
+[![GraphRAG 0.3~3.x](https://img.shields.io/badge/GraphRAG-0.3%20to%203.x-black)](docs/formats.md)
 
 ![표본 그래프를 커뮤니티 구름 29개로 그린 뒤, 라이브 데모의 저장된 실행. 답변에서 인용 하나를 누르면 근거 그래프 옆에 그 레코드와 모델에 보낸 문장이 열리고, 검색된 레코드가 인용 여부와 점수와 함께 나열되는 화면](docs/screenshots/ask.gif)
 
@@ -22,7 +22,7 @@
 - **모델이 무시한 근거도 화면에 남습니다.** 검색된 레코드는 인용 여부와 상관없이 점수와 함께 나열됩니다.
 - **엔티티 50,000개를 0.56초에 엽니다.** 서버 없이 브라우저 탭 안에서 엽니다 ([측정 기록](bench/browser.md)).
 - **색인이 스스로 문제를 말합니다.** 상태 탭은 결함을 이름 붙여 알려 주고, 중심성 탭은 그래프가 기대는 레코드를, 관계 규칙 탭은 데이터가 거의 지키는 규칙을 찾습니다.
-- **어떤 그래프든 엽니다.** GraphRAG 0.3~2.x, 노드와 엣지 CSV, Apache AGE 내보내기.
+- **어떤 그래프든 엽니다.** GraphRAG 0.3~3.x, 노드와 엣지 CSV, Apache AGE 내보내기.
 
 [Microsoft GraphRAG](https://github.com/microsoft/graphrag) 색인은 그래프가 도착하는 한 가지 방식입니다. 노드
 표와 엣지 표도 마찬가지이고 보고서·원문·벡터를 제외하면 양쪽에서 똑같이 동작합니다. 스키마는 행에서 세어 만들고, 커뮤니티는 그래프가 가져오지 않았으면 여기서
@@ -85,7 +85,7 @@ graphrag index  ──►  output/*.parquet  ──►  서비스
 
 각 프로젝트의 README 를 기준으로 비교했습니다. 없다고 적은 기능이 실제로 있다면 이 표를 고치는 이슈나 PR 을 환영합니다.
 
-상태: 0.4, 알파. 지금까지는 한 사람의 프로젝트입니다. 이후 계획은 [docs/ROADMAP.md](docs/ROADMAP.md) 에, 아직 없는 것은
+상태: 0.5, 알파. 지금까지는 한 사람의 프로젝트입니다. 이후 계획은 [docs/ROADMAP.md](docs/ROADMAP.md) 에, 아직 없는 것은
 [열린 이슈](https://github.com/workdd/graphrag-inspector/issues) 에 있습니다.
 
 ![표본 색인의 상태 화면. 핵심 수치와 네 건의 진단, 각 진단이 무엇을 측정했고 어느 검색에 영향을 주며 무엇을 바꿔야 하는지](docs/screenshots/health-sample.png)
@@ -114,7 +114,7 @@ npm run dev          # http://127.0.0.1:5173
 
 | 입력 | 필요한 것 |
 | --- | --- |
-| **GraphRAG 산출물**, 0.3~2.x | `entities.parquet` 과 `relationships.parquet`. 커뮤니티·보고서·원문 청크·문서·주장은 있으면 각각 쓰입니다 |
+| **GraphRAG 산출물**, 0.3~3.x | `entities.parquet` 과 `relationships.parquet`. 커뮤니티·보고서·원문 청크·문서·주장은 있으면 각각 쓰입니다. 3.x 는 3.0.1, 3.0.9, 3.1.2, 3.2.0, 3.3.0 이 실제로 만든 산출물로 시험했습니다 |
 | **보통의 그래프** | `nodes.csv` 와 `edges.csv`, 또는 엣지 표 하나만 있어도 그 양끝이 노드가 됩니다. 컬럼 이름은 흔한 것들로 추측하고, 무엇을 무엇으로 읽었는지 알려 줍니다 |
 | **Apache AGE 내보내기** | GraphRAG 산출물과 같은 배치 |
 

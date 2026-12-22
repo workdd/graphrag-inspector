@@ -75,3 +75,17 @@ describe("what a table gets wrong", () => {
     expect(dataset.relationships).toEqual([]);
   });
 });
+
+describe("GraphRAG tables written as CSV", () => {
+  // The header lines GraphRAG 3 writes with table_provider.type: csv. Its edges name titles, its nodes carry UUIDs.
+  const entities = "id,human_readable_id,title,type,description,text_unit_ids,frequency,degree\nu1,0,ALPHA,GEO,a town,['t1'],1,1\nu2,1,BETA,GEO,an island,['t1'],1,1";
+  const relationships = "id,human_readable_id,source,target,description,weight,combined_degree,text_unit_ids\nr1,0,ALPHA,BETA,a ferry,7.0,2,['t1']";
+
+  it("says to write Parquet rather than opening a graph with no edges", () => {
+    expect(() => buildCsvDataset({ nodes: entities, edges: relationships })).toThrow(/table_provider\.type to parquet/);
+  });
+
+  it("does not mistake somebody else's node table for one", () => {
+    expect(buildCsvDataset({ nodes, edges }).dataset.relationships).toHaveLength(2);
+  });
+});
