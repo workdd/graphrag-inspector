@@ -2,8 +2,8 @@
 // when the screen changes. A drawn cursor and captions are added, since a recorded page has neither.
 //
 //   node scripts/record-demo.mjs [url] [out dir]
-//   ffmpeg -ss 0.9 -i <out dir>/*.webm -vf "fps=10,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" docs/screenshots/ask.gif
-//   ffmpeg -ss 0.9 -i <out dir>/*.webm -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart demo.mp4
+//   ffmpeg -ss 2 -i <out dir>/*.webm -vf "fps=10,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" docs/screenshots/ask.gif
+//   ffmpeg -ss 2 -i <out dir>/*.webm -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart demo.mp4
 import { chromium } from "@playwright/test";
 const url = process.argv[2] ?? "https://workdd.github.io/graphrag-inspector/";
 const out = (process.argv[3] ?? "demo-video") + "/";
@@ -48,8 +48,28 @@ async function click(loc) {
 const scroll = (sel, text, offset, ms = 1100) => p.evaluate(([s, t, o, m]) => window.__scrollTo(s, t, o, m), [sel, text, offset, ms]);
 
 const cap = (t) => p.evaluate((t) => window.__cap(t), t);
-await cap("No install, no API key: open the demo and load a saved run");
-await wait(1600);
+await p.getByRole("button", { name: "Dismiss" }).click().catch(() => {});
+await click(p.getByRole("tab", { name: "Graph", exact: true }));
+await wait(500);
+const sels = p.locator("main select");
+await sels.nth(0).selectOption({ label: "clouds" });
+await sels.nth(1).selectOption({ index: 2 });
+await sels.nth(2).selectOption({ index: 1 });
+await p.locator(".graph-canvas-wrap canvas").first().waitFor();
+await wait(700);
+// Give the map the screen: hide the option rows above it and the notes below, then let it refit.
+await p.evaluate(() => { const w = document.querySelector(".graph-canvas-wrap"), main = document.querySelector("main.main");
+  for (let e = w; e && e.parentElement !== main; e = e.parentElement)
+    for (let s = e.previousElementSibling; s; s = s.previousElementSibling)
+      if (!s.querySelector("[role=tab]") && !s.textContent.trim().startsWith("Communities")) s.style.display = "none";
+  for (let n = w.nextElementSibling; n; n = n.nextElementSibling) n.style.display = "none";
+  window.dispatchEvent(new Event("resize")); });
+await wait(400);
+await p.evaluate(() => [...document.querySelectorAll("main button")].find((b) => b.textContent.trim() === "Fit")?.click());
+await cap("189 entities, 29 communities, laid out in your browser");
+await wait(5200);
+await cap("No install, no API key: ask the index from a saved run");
+await wait(800);
 await click(p.getByRole("tab", { name: "Ask", exact: true }));
 await wait(600);
 await click(p.getByRole("button", { name: "See a saved run" }).first());
