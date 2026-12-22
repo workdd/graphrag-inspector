@@ -17,6 +17,8 @@ export interface ColumnRef {
   column: string;
   to: TableKey;
   toColumn: string;
+  /** An older GraphRAG's name for the column. Recognized when present, not suggested when absent. */
+  older?: boolean;
 }
 
 export interface TableRole {
@@ -35,7 +37,8 @@ export const TABLE_ROLES: TableRole[] = [
     becomes: "Source text shown behind a node, an edge or a community",
     usedColumns: ["text", "n_tokens"],
     refs: [
-      { column: "document_ids", to: "documents", toColumn: "id" },
+      { column: "document_id", to: "documents", toColumn: "id" },
+      { column: "document_ids", to: "documents", toColumn: "id", older: true },
       { column: "entity_ids", to: "entities", toColumn: "id" },
       { column: "relationship_ids", to: "relationships", toColumn: "id" },
     ],
@@ -123,7 +126,7 @@ export function describeTables(tables: TableInfo[]): SchemaTable[] {
     const info = byName.get(role.key);
     const columns = info
       ? info.columns.map((c) => classify(c, role, loadedKeys))
-      : [...ID_COLUMNS].slice(0, 1).concat(role.usedColumns, role.refs.map((r) => r.column)).map((c) => classify(c, role, loadedKeys));
+      : [...ID_COLUMNS].slice(0, 1).concat(role.usedColumns, role.refs.filter((r) => !r.older).map((r) => r.column)).map((c) => classify(c, role, loadedKeys));
     return { name: role.key, key: role.key, loaded: Boolean(info), rows: info?.rows ?? 0, columns, becomes: role.becomes, extra: false };
   });
   const communityRole = TABLE_ROLES.find((r) => r.key === "communities")!;

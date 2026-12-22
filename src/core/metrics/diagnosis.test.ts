@@ -268,3 +268,22 @@ describe("whether local search can run", () => {
     expect(ids(run(dataset, partition, true))).not.toContain("no-embeddings");
   });
 });
+
+describe("columns the files do not have", () => {
+  it("is something to fix, named by table and column", () => {
+    const { dataset, partition } = healthy();
+    const found = diagnose({
+      dataset,
+      partition,
+      levels: levelQuality(dataset, partition),
+      hasEmbeddings: true,
+      missingColumns: [{ table: "text_units", columns: ["document_id", "document_ids"], effect: "Source text cannot say which document it came from." }],
+    });
+    expect(countBySeverity(found, "fix")).toBe(1);
+    expect(found[0]).toMatchObject({
+      id: "missing-column-text_units-document_id",
+      detail: "Source text cannot say which document it came from.",
+      vars: { table: "text_units", columns: "document_id / document_ids" },
+    });
+  });
+});

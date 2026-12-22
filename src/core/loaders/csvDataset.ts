@@ -18,7 +18,22 @@ export interface CsvDataset {
   notes: string[];
 }
 
+/** Columns GraphRAG puts in its entity table and nobody else has a reason to. */
+const GRAPHRAG_HEADER = ["human_readable_id", "title", "text_unit_ids"];
+
+/**
+ * GraphRAG 3 can write its tables as CSV. They look like a node and an edge table, but the edges name
+ * titles while the nodes carry UUIDs, so they would open as loose nodes with every edge dropped.
+ */
+const isGraphragCsv = (nodes: string): boolean => {
+  const header = nodes.slice(0, nodes.search(/\r?\n|$/)).split(",").map((name) => name.trim());
+  return GRAPHRAG_HEADER.every((name) => header.includes(name));
+};
+
 export function buildCsvDataset(source: CsvSource): CsvDataset {
+  if (source.nodes !== undefined && isGraphragCsv(source.nodes)) {
+    throw new Error("These are GraphRAG tables written as CSV, and only its Parquet tables are read. Set table_provider.type to parquet in settings.yaml and run graphrag index again.");
+  }
   const notes: string[] = [];
   const edgeTable = readEdgeCsv(source.edges);
   const nodeTable = source.nodes === undefined ? null : readNodeCsv(source.nodes);

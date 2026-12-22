@@ -38,9 +38,20 @@ export interface LoaderNote {
   samples: string[];
 }
 
+/** A column a view depends on that the loaded file does not have, under any name a version gave it. */
+export interface MissingColumn {
+  table: string;
+  /** Any one of these would do. The current name comes first. */
+  columns: string[];
+  /** What the reader loses, as an English sentence the view translates. */
+  effect: string;
+}
+
 export interface LoadResult {
   dataset: Dataset;
   notes: LoaderNote[];
+  /** Columns the views need and the files do not have. Empty for an index of a supported version. */
+  missingColumns?: MissingColumn[];
   /** Raw tables as loaded: name, row count, column names. The schema view reads these. */
   tables: TableInfo[];
   /** File name to sha256 of the bytes that were read. Search traces name the same digests. */
@@ -83,6 +94,42 @@ class Notes {
     return [...this.byKind.values()];
   }
 }
+
+/**
+ * What the views cannot do without. A table that was not loaded at all is reported elsewhere; this is
+ * about a file that is there and renamed or dropped a column, which otherwise looks like an empty index.
+ */
+const NEEDED_COLUMNS: (MissingColumn & { table: keyof Tables })[] = [
+  { table: "entities", columns: ["title", "name"], effect: "Entities are shown by id, and relationships that name their ends by title find nothing." },
+  { table: "text_units", columns: ["text"], effect: "Source text is empty wherever it is shown or sent to a model." },
+  { table: "text_units", columns: ["document_id", "document_ids"], effect: "Source text cannot say which document it came from." },
+  { table: "communities", columns: ["entity_ids", "relationship_ids"], effect: "Communities have no members." },
+  { table: "community_reports", columns: ["community", "human_readable_id"], effect: "Reports cannot be matched to their communities." },
+  { table: "community_reports", columns: ["summary"], effect: "Community summaries are empty, and global search reads nothing else." },
+  { table: "documents", columns: ["title"], effect: "Documents are shown by id." },
+  { table: "covariates", columns: ["subject_id"], effect: "Claims cannot be matched to the entities they are about." },
+];
+
+/** Column names come from the first row, so an empty table says nothing about its columns. */
+const lacks = (rows: Row[] | undefined, columns: string[]): boolean =>
+  rows !== undefined && rows.length > 0 && !columns.some((column) => column in rows[0]);
+
+function findMissingColumns(tables: Tables): MissingColumn[] {
+  // Without ends there is no graph to open, so this one stops the load rather than drawing loose nodes.
+  for (const end of ["source", "target"]) {
+    if (lacks(tables.relationships, [end])) {
+      throw new Error(`relationships.parquet has no ${end} column, so no relationship can be drawn. Columns found: ${Object.keys(tables.relationships[0]).join(", ")}.`);
+    }
+  }
+  return NEEDED_COLUMNS.filter(({ table, columns }) => lacks(tables[table] as Row[] | undefined, columns));
+}
+
+/** GraphRAG 3 names one document per text unit; 0.3 to 2.x wrote a list. One file can hold rows of both. */
+const documentIdsOf = (row: Row): string[] => {
+  const ids = list(row.document_ids);
+  const id = str(row.document_id);
+  return ids.length > 0 || id === undefined ? ids : [id];
+};
 
 const parseFindings = (raw: unknown): Finding[] => {
   let value = raw;
@@ -211,6 +258,7 @@ function buildPartition(
 
 export function buildDataset(tables: Tables, files: string[]): LoadResult {
   const notes = new Notes();
+  const missingColumns = findMissingColumns(tables);
   const entities = new Map<string, Entity>();
   const idByTitle = new Map<string, string>();
 
@@ -282,7 +330,7 @@ export function buildDataset(tables: Tables, files: string[]): LoadResult {
     textUnits.set(id, {
       id,
       text: str(row.text) ?? "",
-      documentIds: list(row.document_ids),
+      documentIds: documentIdsOf(row),
       entityIds: list(row.entity_ids),
       relationshipIds: list(row.relationship_ids),
       tokens: num(row.n_tokens),
@@ -314,6 +362,13 @@ export function buildDataset(tables: Tables, files: string[]): LoadResult {
     };
   });
 
+  const columnNotes: LoaderNote[] = missingColumns.length === 0 ? [] : [{
+    kind: "missing-column",
+    label: "Rows in tables without a column this app reads",
+    count: missingColumns.reduce((sum, { table }) => sum + (tables[table as keyof Tables] as Row[]).length, 0),
+    samples: missingColumns.map(({ table, columns }) => `${table}: ${columns.join(" / ")}`),
+  }];
+
   const kind: SourceKind = tables.entities.some((row) => "age_properties_json" in row) ? "age-export" : "graphrag";
   const info = (name: string, rows: Row[] | undefined): TableInfo[] => (rows ? [{ name, rows: rows.length, columns: rows.length > 0 ? Object.keys(rows[0]) : [] }] : []);
   const tableInfos: TableInfo[] = [
@@ -326,5 +381,5 @@ export function buildDataset(tables: Tables, files: string[]): LoadResult {
     ...info("covariates", tables.covariates),
     ...Object.entries(tables.extraPartitions ?? {}).flatMap(([label, rows]) => info(`${label}_communities`, rows)),
   ];
-  return { dataset: { source: { kind, files }, entities, relationships, partitions, textUnits, documents, covariates }, notes: notes.toArray(), tables: tableInfos };
+  return { dataset: { source: { kind, files }, entities, relationships, partitions, textUnits, documents, covariates }, notes: [...columnNotes, ...notes.toArray()], missingColumns, tables: tableInfos };
 }

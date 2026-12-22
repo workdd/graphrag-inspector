@@ -8,6 +8,7 @@
 // its reason is written down, because a threshold nobody can argue with is a threshold nobody
 // checks.
 import { membershipIndex } from "../hierarchy";
+import type { MissingColumn } from "../loaders/graphrag";
 import type { Dataset, Partition } from "../model";
 import type { LevelQuality } from "./quality";
 
@@ -39,6 +40,8 @@ export interface DiagnosisInput {
   partition: Partition | null;
   levels: LevelQuality[];
   hasEmbeddings: boolean;
+  /** Columns the loader needed and did not find. */
+  missingColumns?: MissingColumn[];
 }
 
 /**
@@ -111,6 +114,19 @@ export function diagnose(input: DiagnosisInput): Finding[] {
   const { dataset, partition, levels, hasEmbeddings } = input;
   const found: Finding[] = [];
   const entities = dataset.entities.size;
+
+  // A column that is not there reads as an empty index unless somebody says so.
+  for (const { table, columns, effect } of input.missingColumns ?? []) {
+    found.push({
+      id: `missing-column-${table}-${columns[0]}`,
+      severity: "fix",
+      affects: "none",
+      title: "{table}.parquet has no {columns} column",
+      detail: effect,
+      fix: "The file may come from a GraphRAG version this app does not know, or have been cut down by an export. docs/formats.md lists what is read.",
+      vars: { table, columns: columns.join(" / ") },
+    });
+  }
 
   // No community set at all: half the product is dark until there is one.
   if (!partition) {
