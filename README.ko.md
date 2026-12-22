@@ -16,26 +16,13 @@
 [![백엔드 없음](https://img.shields.io/badge/backend-none-black)](#사용-방법)
 [![GraphRAG 0.3~2.x](https://img.shields.io/badge/GraphRAG-0.3%20to%202.x-black)](docs/formats.md)
 
-![표본 색인을 스키마로 열고, 상태 화면에서 고칠 것 두 건을 확인한 뒤, 전체 그래프를 커뮤니티 구름과 함께 그리고, 질문한 답변의 인용 하나를 눌러 해당 레코드와 근거 그래프까지 따라가는 화면](docs/screenshots/ask.gif)
+![라이브 데모의 저장된 실행. 답변에서 인용 하나를 누르면 근거 그래프 옆에 그 레코드와 모델에 보낸 문장이 열리고, 검색된 레코드가 인용 여부와 점수와 함께 나열되는 화면](docs/screenshots/ask.gif)
 
-| | |
-| --- | --- |
-| **엔티티 50,000개, 관계 202,979개** | 브라우저 탭 안에서 **0.56초**에 열고, 커뮤니티 16,149개를 **2.5초**에 찾습니다 ([측정 기록](bench/browser.md)) |
-| **모든 인용** | 그 레코드와 프롬프트에 들어간 문장 그대로를 엽니다 |
-| **무시된 근거** | 검색됐지만 인용되지 않은 레코드도 점수와 함께 화면에 남습니다 |
-| **색인 상태** | 수치 나열이 아니라 무엇이 잘못됐고 검색에 어떤 영향을 주는지 이름 붙여 알려 줍니다 |
-| **온톨로지 점검** | 중심성, 그리고 SHACL 의 `minCount`, `maxCount` 형태로 데이터에서 읽은 관계 규칙 |
-
-### 다른 도구와 비교
-
-| | [GraphRAG Visualizer](https://github.com/noworneverev/graphrag-visualizer) | [unified-search-app](https://github.com/microsoft/graphrag/tree/main/unified-search-app) | **GraphRAG Inspector** |
-| --- | --- | --- | --- |
-| 설치 | 브라우저, 설치 없음 | GraphRAG 저장소 clone, Python 3.11, uv | **브라우저, 설치 없음** |
-| 질문하기 | 별도 `graphrag-api` 서버를 거쳐서 | 앱 안에서 | **브라우저에서, OpenAI 호환 엔드포인트 아무거나** |
-| 답변에서 근거까지 따라가기 | README 에 없음 | 답변과 함께 인용 목록 표시 | **인용마다 레코드와 프롬프트 문장을 열고, 검색됐지만 무시된 근거도 남김** |
-| 색인 살펴보기 | 2D, 3D 그래프, 데이터 표 | 커뮤니티 보고서 목록 | **상태 진단, 중심성, 관계 규칙** |
-
-각 프로젝트의 README 를 기준으로 비교했습니다. 없다고 적은 기능이 실제로 있다면 이 표를 고치는 이슈나 PR 을 환영합니다.
+- **모든 인용이 버튼입니다.** 누르면 그 레코드와 프롬프트에 들어간 문장 그대로가 열립니다.
+- **모델이 무시한 근거도 화면에 남습니다.** 검색된 레코드는 인용 여부와 상관없이 점수와 함께 나열됩니다.
+- **엔티티 50,000개를 0.56초에 엽니다.** 서버 없이 브라우저 탭 안에서 엽니다 ([측정 기록](bench/browser.md)).
+- **색인이 스스로 문제를 말합니다.** 상태 탭은 결함을 이름 붙여 알려 주고, 중심성 탭은 그래프가 기대는 레코드를, 관계 규칙 탭은 데이터가 거의 지키는 규칙을 찾습니다.
+- **어떤 그래프든 엽니다.** GraphRAG 0.3~2.x, 노드와 엣지 CSV, Apache AGE 내보내기.
 
 [Microsoft GraphRAG](https://github.com/microsoft/graphrag) 색인은 그래프가 도착하는 한 가지 방식입니다. 노드
 표와 엣지 표도 마찬가지이고 보고서·원문·벡터를 제외하면 양쪽에서 똑같이 동작합니다. 스키마는 행에서 세어 만들고, 커뮤니티는 그래프가 가져오지 않았으면 여기서
@@ -86,6 +73,17 @@ graphrag index  ──►  output/*.parquet  ──►  서비스
 - **파이프라인이 화면에 있습니다.** 검색, 토큰 예산, 모델 호출별 실측 소요 시간, 전송된 프롬프트 원문. Local 과 Global 두 방식 모두입니다.
 - **별도로 기동할 서버가 없습니다.** 폴더 하나와 브라우저 탭 하나면 됩니다. 공식 `unified-search-app` 은 Python,
   Streamlit, 버전이 고정된 GraphRAG 설치를 요구합니다.
+
+#### 다른 도구와 비교
+
+| | [GraphRAG Visualizer](https://github.com/noworneverev/graphrag-visualizer) | [unified-search-app](https://github.com/microsoft/graphrag/tree/main/unified-search-app) | **GraphRAG Inspector** |
+| --- | --- | --- | --- |
+| 설치 | 브라우저, 설치 없음 | GraphRAG 저장소 clone, Python 3.11, uv | **브라우저, 설치 없음** |
+| 질문하기 | 별도 `graphrag-api` 서버를 거쳐서 | 앱 안에서 | **브라우저에서, OpenAI 호환 엔드포인트 아무거나** |
+| 답변에서 근거까지 따라가기 | README 에 없음 | 답변과 함께 인용 목록 표시 | **인용마다 레코드와 프롬프트 문장을 열고, 검색됐지만 무시된 근거도 남김** |
+| 색인 살펴보기 | 2D, 3D 그래프, 데이터 표 | 커뮤니티 보고서 목록 | **상태 진단, 중심성, 관계 규칙** |
+
+각 프로젝트의 README 를 기준으로 비교했습니다. 없다고 적은 기능이 실제로 있다면 이 표를 고치는 이슈나 PR 을 환영합니다.
 
 상태: 0.4, 알파. 지금까지는 한 사람의 프로젝트입니다. 이후 계획은 [docs/ROADMAP.md](docs/ROADMAP.md) 에, 아직 없는 것은
 [열린 이슈](https://github.com/workdd/graphrag-inspector/issues) 에 있습니다.

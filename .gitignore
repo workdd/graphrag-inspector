@@ -19,3 +19,4 @@ playwright-report/
 !.env.example
 __pycache__/
 *.pyc
+demo-video/
