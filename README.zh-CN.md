@@ -14,26 +14,13 @@
 [![在浏览器中运行](https://img.shields.io/badge/backend-none-black)](#试用)
 [![GraphRAG 0.3 到 2.x](https://img.shields.io/badge/GraphRAG-0.3%20to%202.x-black)](docs/formats.md)
 
-![打开示例索引：先看从数据中统计出的类型，再看 Health 视图指出的两个待修问题，然后是带社区云的完整图谱，最后提出一个问题，点开回答中的一条引用，跳到它对应的记录和证据图](docs/screenshots/ask.gif)
+![在线演示中的已保存运行：点开回答里的一条引用，证据图旁边打开它对应的记录和送进模型的原文，然后列出检索到的记录及其分数，无论是否被引用](docs/screenshots/ask.gif)
 
-| | |
-| --- | --- |
-| **50,000 个实体，202,979 条关系** | 在浏览器标签页里 **0.56 秒**打开，**2.5 秒**找出 16,149 个社区（[测量记录](bench/browser.md)） |
-| **每一条引用** | 打开对应的源记录，以及送进 prompt 的原文 |
-| **被忽略的证据** | 检索到但没有被引用的记录，连同分数一起留在屏幕上 |
-| **索引健康度** | 不是一堆指标，而是直接指出问题，并说明它对检索有什么影响 |
-| **本体检查** | 中心性分析，以及按 SHACL `minCount`、`maxCount` 形式从数据中读出的关系规则 |
-
-### 与其他工具的对比
-
-| | [GraphRAG Visualizer](https://github.com/noworneverev/graphrag-visualizer) | [unified-search-app](https://github.com/microsoft/graphrag/tree/main/unified-search-app) | **GraphRAG Inspector** |
-| --- | --- | --- | --- |
-| 安装 | 浏览器，无需安装 | clone GraphRAG 仓库，Python 3.11，uv | **浏览器，无需安装** |
-| 提问 | 需要另外运行 `graphrag-api` 服务 | 在应用内 | **在浏览器内，任何兼容 OpenAI 的端点** |
-| 从回答追溯到证据 | README 中未提及 | 回答旁列出引用 | **每条引用都能打开记录和 prompt 原文，检索到但被忽略的证据也会保留** |
-| 查看索引 | 2D、3D 图谱，数据表 | 社区报告列表 | **健康诊断，中心性，关系规则** |
-
-以上对比依据各项目自己的 README。如果某个工具其实具备这里标为缺失的功能，欢迎提 issue 或 PR 修正此表。
+- **每条引用都是一个按钮。** 点开就是它指向的记录，以及送进 prompt 的原文。
+- **模型忽略的证据也留在屏幕上。** 检索到的记录不论是否被引用，都连同分数一起列出。
+- **50,000 个实体 0.56 秒打开**，在浏览器标签页里，无需服务器（[测量记录](bench/browser.md)）。
+- **索引自己指出问题。** Health 指出缺陷，Centrality 找出图谱依赖的关键记录，Shape checks 找出数据几乎都遵守的规则。
+- **任何图谱都能打开。** GraphRAG 0.3 到 2.x、节点和边 CSV，或 Apache AGE 导出。
 
 [Microsoft GraphRAG](https://github.com/microsoft/graphrag) 索引只是图谱的一种来源。节点表加边表也可以，除了社区报告、原文和向量之外，两者的功能完全相同：schema 从数据行中统计得出，如果图谱本身没有社区，就在这里计算。
 
@@ -77,6 +64,17 @@ graphrag index  ──►  output/*.parquet  ──►  你的应用
 - **原地查看记录。** 选中一条记录，不用切换标签页，就会在侧栏打开它的邻居图。点 **View larger** 可以把同一张图放大到全屏。
 - **整个流程都在屏幕上。** 检索、token 预算、每次模型调用的实测毫秒数，以及 prompt 原文。Local 和 Global 两种检索都有。
 - **无需部署任何东西。** 一个文件夹加一个浏览器标签页。官方的 `unified-search-app` 需要 Python、Streamlit 和固定版本的 GraphRAG。
+
+#### 与其他工具的对比
+
+| | [GraphRAG Visualizer](https://github.com/noworneverev/graphrag-visualizer) | [unified-search-app](https://github.com/microsoft/graphrag/tree/main/unified-search-app) | **GraphRAG Inspector** |
+| --- | --- | --- | --- |
+| 安装 | 浏览器，无需安装 | clone GraphRAG 仓库，Python 3.11，uv | **浏览器，无需安装** |
+| 提问 | 需要另外运行 `graphrag-api` 服务 | 在应用内 | **在浏览器内，任何兼容 OpenAI 的端点** |
+| 从回答追溯到证据 | README 中未提及 | 回答旁列出引用 | **每条引用都能打开记录和 prompt 原文，检索到但被忽略的证据也会保留** |
+| 查看索引 | 2D、3D 图谱，数据表 | 社区报告列表 | **健康诊断，中心性，关系规则** |
+
+以上对比依据各项目自己的 README。如果某个工具其实具备这里标为缺失的功能，欢迎提 issue 或 PR 修正此表。
 
 状态：0.4，alpha。目前是个人项目。后续计划见 [docs/ROADMAP.md](docs/ROADMAP.md)，已知缺失的功能见[未关闭的 issue](https://github.com/workdd/graphrag-inspector/issues)。
 

@@ -16,27 +16,13 @@ sample ships with a recorded run, so the whole answer-to-evidence path is one cl
 [![runs in the browser](https://img.shields.io/badge/backend-none-black)](#try-it)
 [![GraphRAG 0.3 to 2.x](https://img.shields.io/badge/GraphRAG-0.3%20to%202.x-black)](docs/formats.md)
 
-![The sample index opened on the types it was counted from, then the Health view naming two things to fix, then the whole graph with community clouds, then a question answered with citations and one of them followed to the record it names and to the evidence graph](docs/screenshots/ask.gif)
+![A saved run in the live demo: the answer, one citation clicked, the record it names opened beside the evidence graph with the exact text sent to the model, then the retrieved records listed with their scores, cited and ignored](docs/screenshots/ask.gif)
 
-| | |
-| --- | --- |
-| **50,000 entities, 202,979 relationships** | open in **0.56 s**, and 16,149 communities are found in **2.5 s**, inside a browser tab ([measured](bench/browser.md)) |
-| **Every citation** | opens its source record with the exact text that went into the prompt |
-| **Ignored evidence** | what was retrieved but not cited stays on screen with its score |
-| **Index health** | named defects with what each costs a search, not a wall of metrics |
-| **Ontology checks** | centrality, and relationship rules read from the data in the style of SHACL `minCount` and `maxCount` |
-
-### How it compares
-
-| | [GraphRAG Visualizer](https://github.com/noworneverev/graphrag-visualizer) | [unified-search-app](https://github.com/microsoft/graphrag/tree/main/unified-search-app) | **GraphRAG Inspector** |
-| --- | --- | --- | --- |
-| Setup | Browser, no install | Clone GraphRAG, Python 3.11, uv | **Browser, no install** |
-| Ask a question | Through a separate `graphrag-api` server | In the app | **In the browser, any OpenAI-compatible endpoint** |
-| Follow an answer to its evidence | Not in its README | Citations listed with each answer | **Each citation opens its record and the prompt text, and what was retrieved but ignored stays listed** |
-| Look into the index | 2D and 3D graph, data tables | Community report list | **Health findings, centrality, relationship rules** |
-
-Compared from each project's own README. If one of them does something listed as missing, an issue
-or a pull request fixing this table is welcome.
+- **Every citation is a button.** It opens the record it names and the exact text that went into the prompt.
+- **What the model ignored stays on screen.** Everything retrieved is listed with its score, cited or not.
+- **50,000 entities open in 0.56 s**, inside a browser tab, with no server ([measured](bench/browser.md)).
+- **The index judges itself.** Health names its defects, Centrality finds the records it hangs on, Shape checks finds the rules the data almost keeps.
+- **Works on any graph.** GraphRAG 0.3 to 2.x, a node and edge CSV, or an Apache AGE export.
 
 A [Microsoft GraphRAG](https://github.com/microsoft/graphrag) index is one way a graph arrives. A
 node table and an edge table are another, and everything except the reports, the source text and the
@@ -94,6 +80,18 @@ you what a search does with it.
   milliseconds, and the prompt verbatim. Local and global search both.
 - **Nothing to stand up.** A folder and a browser tab. The official `unified-search-app` needs
   Python, Streamlit and a pinned GraphRAG install.
+
+#### How it compares
+
+| | [GraphRAG Visualizer](https://github.com/noworneverev/graphrag-visualizer) | [unified-search-app](https://github.com/microsoft/graphrag/tree/main/unified-search-app) | **GraphRAG Inspector** |
+| --- | --- | --- | --- |
+| Setup | Browser, no install | Clone GraphRAG, Python 3.11, uv | **Browser, no install** |
+| Ask a question | Through a separate `graphrag-api` server | In the app | **In the browser, any OpenAI-compatible endpoint** |
+| Follow an answer to its evidence | Not in its README | Citations listed with each answer | **Each citation opens its record and the prompt text, and what was retrieved but ignored stays listed** |
+| Look into the index | 2D and 3D graph, data tables | Community report list | **Health findings, centrality, relationship rules** |
+
+Compared from each project's own README. If one of them does something listed as missing, an issue
+or a pull request fixing this table is welcome.
 
 Status: 0.4, alpha. One person's project so far. See [docs/ROADMAP.md](docs/ROADMAP.md) for what
 comes next and the [open issues](https://github.com/workdd/graphrag-inspector/issues) for what is
