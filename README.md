@@ -16,7 +16,7 @@ sample ships with a recorded run, so the whole answer-to-evidence path is one cl
 [![runs in the browser](https://img.shields.io/badge/backend-none-black)](#try-it)
 [![GraphRAG 0.3 to 2.x](https://img.shields.io/badge/GraphRAG-0.3%20to%202.x-black)](docs/formats.md)
 
-![A saved run in the live demo: the answer, one citation clicked, the record it names opened beside the evidence graph with the exact text sent to the model, then the retrieved records listed with their scores, cited and ignored](docs/screenshots/ask.gif)
+![The sample graph drawn as 29 community clouds, then a saved run in the live demo: the answer, one citation clicked, the record it names opened beside the evidence graph with the exact text sent to the model, then the retrieved records listed with their scores, cited and ignored](docs/screenshots/ask.gif)
 
 - **Every citation is a button.** It opens the record it names and the exact text that went into the prompt.
 - **What the model ignored stays on screen.** Everything retrieved is listed with its score, cited or not.

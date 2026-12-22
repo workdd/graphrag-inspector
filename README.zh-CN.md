@@ -14,7 +14,7 @@
 [![在浏览器中运行](https://img.shields.io/badge/backend-none-black)](#试用)
 [![GraphRAG 0.3 到 2.x](https://img.shields.io/badge/GraphRAG-0.3%20to%202.x-black)](docs/formats.md)
 
-![在线演示中的已保存运行：点开回答里的一条引用，证据图旁边打开它对应的记录和送进模型的原文，然后列出检索到的记录及其分数，无论是否被引用](docs/screenshots/ask.gif)
+![先把示例图谱画成 29 个社区云，然后是在线演示中的已保存运行：点开回答里的一条引用，证据图旁边打开它对应的记录和送进模型的原文，然后列出检索到的记录及其分数，无论是否被引用](docs/screenshots/ask.gif)
 
 - **每条引用都是一个按钮。** 点开就是它指向的记录，以及送进 prompt 的原文。
 - **模型忽略的证据也留在屏幕上。** 检索到的记录不论是否被引用，都连同分数一起列出。
