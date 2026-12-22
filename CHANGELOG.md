@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (unreleased)
+
+- **GraphRAG 3.x output opens with its documents.** 3.x replaced the list `text_units.document_ids`
+  with a single `document_id`. The index already opened, but every piece of source text said "no
+  document", local search titled its sources with a hash, and Types did not link the column. Both
+  columns are read now, in the same file if need be. Tested on real output of 3.0.1, 3.0.9, 3.1.2,
+  3.2.0 and 3.3.0; the 3.3.0 one ships as `public/samples/graphrag3`.
+- A column the views need and a file does not have is named on Health, rather than leaving a view
+  empty. Relationships without a `source` or `target` stop the load and say so.
+- Dropping a folder that holds both generations of file names reads the current ones. Before, the
+  `create_final_*` tables won because they sort first.
+- GraphRAG tables written as CSV are refused with the setting to change. They used to open as a graph
+  with every relationship dropped.
 
 - **A graph no longer has to be a GraphRAG index.** `nodes.csv` and `edges.csv` open the same way,
   and the edge table alone is enough: its ends become the nodes. Column names are guessed from the

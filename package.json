@@ -1,6 +1,6 @@
 {
   "name": "graphrag-inspector",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Inspect a Microsoft GraphRAG index and the answers it gives. Judge the index, ask it a question, and follow every citation back to the record it came from. Runs entirely in the browser.",
   "license": "MIT",
   "type": "module",

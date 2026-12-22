@@ -14,7 +14,7 @@ sample ships with a recorded run, so the whole answer-to-evidence path is one cl
 [![live demo](https://img.shields.io/badge/demo-live-1f6feb)](https://workdd.github.io/graphrag-inspector/)
 [![license MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![runs in the browser](https://img.shields.io/badge/backend-none-black)](#try-it)
-[![GraphRAG 0.3 to 2.x](https://img.shields.io/badge/GraphRAG-0.3%20to%202.x-black)](docs/formats.md)
+[![GraphRAG 0.3 to 3.x](https://img.shields.io/badge/GraphRAG-0.3%20to%203.x-black)](docs/formats.md)
 
 ![The sample graph drawn as 29 community clouds, then a saved run in the live demo: the answer, one citation clicked, the record it names opened beside the evidence graph with the exact text sent to the model, then the retrieved records listed with their scores, cited and ignored](docs/screenshots/ask.gif)
 
@@ -22,7 +22,7 @@ sample ships with a recorded run, so the whole answer-to-evidence path is one cl
 - **What the model ignored stays on screen.** Everything retrieved is listed with its score, cited or not.
 - **50,000 entities open in 0.56 s**, inside a browser tab, with no server ([measured](bench/browser.md)).
 - **The index judges itself.** Health names its defects, Centrality finds the records it hangs on, Shape checks finds the rules the data almost keeps.
-- **Works on any graph.** GraphRAG 0.3 to 2.x, a node and edge CSV, or an Apache AGE export.
+- **Works on any graph.** GraphRAG 0.3 to 3.x, a node and edge CSV, or an Apache AGE export.
 
 A [Microsoft GraphRAG](https://github.com/microsoft/graphrag) index is one way a graph arrives. A
 node table and an edge table are another, and everything except the reports, the source text and the
@@ -93,7 +93,7 @@ you what a search does with it.
 Compared from each project's own README. If one of them does something listed as missing, an issue
 or a pull request fixing this table is welcome.
 
-Status: 0.4, alpha. One person's project so far. See [docs/ROADMAP.md](docs/ROADMAP.md) for what
+Status: 0.5, alpha. One person's project so far. See [docs/ROADMAP.md](docs/ROADMAP.md) for what
 comes next and the [open issues](https://github.com/workdd/graphrag-inspector/issues) for what is
 known to be missing.
 
@@ -124,7 +124,7 @@ Docker image.
 
 | Input | Needs |
 | --- | --- |
-| **GraphRAG output**, 0.3 to 2.x | `entities.parquet` and `relationships.parquet`. Communities, reports, text units, documents and claims are each used when present. |
+| **GraphRAG output**, 0.3 to 3.x | `entities.parquet` and `relationships.parquet`. Communities, reports, text units, documents and claims are each used when present. Tested on real output of 3.0.1, 3.0.9, 3.1.2, 3.2.0 and 3.3.0. |
 | **A plain graph** | `nodes.csv` and `edges.csv`, or just the edge table with its ends taken as the nodes. Column names are guessed from the usual ones, and what was guessed is reported. |
 | **Apache AGE exports** | The same layout as GraphRAG output. |
 
