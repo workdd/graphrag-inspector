@@ -51,6 +51,8 @@ graphrag index  ──►  output/*.parquet  ──►  your application
 | Work out why an answer was wrong, or prove one to a reviewer | **Ask**. What was ranked, what reached the prompt, what the budget cut, and what the model cited out of everything it was handed. Every citation opens the record it names. |
 | Answer a privacy question about what leaves the machine | **Ask** → **Show the prompt sent to the model**. The exact messages, and the run drawn with the calls that left the browser in red. |
 | Pick up a graph somebody else built | **Types** first. The entity types and the relationships that actually occur between them, counted from the rows rather than declared. |
+| Find the records the graph hangs on | **Centrality**. PageRank, betweenness, degree, harmonic closeness and clustering for every record, measured in the browser, with a ranked table you can download as CSV. Above 2,000 records, betweenness and closeness are estimated from 256 sampled sources, and the screen says so. |
+| Check whether the data keeps the rules an ontology would state | **Shape checks**. Rules most records of a type already keep, proposed like a SHACL `minCount 1` or `maxCount 1`, with the records that break them listed first. It also flags a relationship recorded twice, a record linked to itself, one relationship name used for many type pairs, and records without a type. |
 
 It is a viewer and a debugger, not a serving layer. Point your application at `graphrag query`; come
 here when you need to see what that query is standing on.
@@ -65,6 +67,8 @@ you what a search does with it.
 - **Answers you can check.** Every citation is a button that opens the record it names, with the
   exact text that went into the prompt. Records that were retrieved and *not* cited stay on screen,
   so what the model ignored is as visible as what it used.
+- **Read a record where you are.** Picking a record opens its neighbourhood graph in a
+  side panel without leaving the tab. **View larger** fills the screen with the same graph.
 - **The pipeline is on screen.** Retrieval, the token budget, each model call with its measured
   milliseconds, and the prompt verbatim. Local and global search both.
 - **Nothing to stand up.** A folder and a browser tab. The official `unified-search-app` needs
@@ -89,8 +93,8 @@ npm install
 npm run dev          # http://127.0.0.1:5173
 ```
 
-Click **Open the sample dataset**, or drop your GraphRAG `output/` folder onto the page. Live demo
-with the sample: https://workdd.github.io/graphrag-inspector/
+Click **Open the sample dataset**, or drop your GraphRAG `output/` folder onto the page. The live
+demo opens the sample on the first visit: https://workdd.github.io/graphrag-inspector/
 
 To work with your own graph every day, put its files under `local-data/<name>/` (ignored by Git,
 served only by the dev server) and open `?data=./data/<name>`. Any folder served over HTTP works the
@@ -134,7 +138,8 @@ saved run and never in a log line.
 
 What comes back is meant to be checked rather than believed: every citation opens its record, the
 evidence graph outlines what was cited inside what was sent, the retrieved-and-ignored records stay
-listed with their scores, and **Save this run** writes a trace a colleague can open with no key at
+listed with their scores, global search marks the reports it clipped and the reports left out of
+its final call (neither can reach the answer), and **Save this run** writes a trace a colleague can open with no key at
 all. The whole of it: [docs/search.md](docs/search.md).
 
 ## Development
