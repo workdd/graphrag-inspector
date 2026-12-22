@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-23)
 
 - **GraphRAG 3.x output opens with its documents.** 3.x replaced the list `text_units.document_ids`
   with a single `document_id`. The index already opened, but every piece of source text said "no
